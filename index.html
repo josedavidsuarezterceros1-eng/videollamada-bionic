@@ -337,8 +337,8 @@ $('tel').oninput=e=>{e.target.value=e.target.value.replace(/\D/g,'').slice(0,8);
 $('ok2').onclick=()=>{
   const v=$('tel').value;
   if(!/^[67]\d{7}$/.test(v)){$('e2').textContent='Revise el WhatsApp: son 8 dígitos y empieza con 6 o 7.';return;}
-  const m=$('email').value.trim();
-  if(!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(m)){$('e2').textContent='Revise el email, por ejemplo maria@gmail.com.';return;}
+  const m=$('email').value.trim().toLowerCase();
+  if(!/^[^\s@,;:()"'\\]+@[a-z0-9-]+(\.[a-z0-9-]+)*\.[a-z]{2,}$/.test(m)){$('e2').textContent='Revise el email, por ejemplo maria@gmail.com.';return;}
   st.tel=v; st.email=m; next();
 };
 $('tel').onkeydown=$('email').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();$('ok2').click();}};
