@@ -1,0 +1,392 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Agende su videollamada · Bionic Mind</title>
+<meta name="description" content="Agende una presentación por videollamada de 20 a 30 minutos, sin costo, y su hijo recibe un test de vocalización de cortesía.">
+<meta property="og:title" content="Descubra el inglés del futuro para su hijo · Bionic Mind">
+<meta property="og:description" content="Videollamada de 20 a 30 minutos, sin costo, con test de vocalización de cortesía. Para niños de 5 a 13 años.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@800;900&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<script>
+/* ===== CONFIGURACIÓN (lo único que se cambia al publicar) =====
+   CRM_URL:  la dirección /exec de la implementación web del CRM (Apps Script).
+   PIXEL_ID: el número del píxel de Meta. Vacío = sin píxel.
+   No va ninguna llave ni contraseña: esta página es pública. */
+window.BIONIC = {
+  CRM_URL: 'PEGAR_AQUI_LA_URL_/exec_DEL_CRM',
+  PIXEL_ID: '',
+  WHATSAPP: '59174938341',
+  PRIVACIDAD: 'https://sites.google.com/view/privacidadbionicmind/privacidad'
+};
+</script>
+<script>
+/* Píxel de Meta: solo si hay PIXEL_ID. PageView al abrir; Lead y Schedule al agendar. */
+(function(){
+  var id = window.BIONIC.PIXEL_ID; if(!/^\d{6,20}$/.test(id)) return;
+  !function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};
+  if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;
+  t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,document,'script','https://connect.facebook.net/en_US/fbevents.js');
+  fbq('init', id); fbq('track', 'PageView');
+})();
+</script>
+<style>
+:root{color-scheme:light dark;
+--amber:#f5a521;--amber-hi:#fcbb2e;--amber-lo:#eb9417;--dot:#d9860e;
+--bg:light-dark(#f5a521,#1c140a);
+--card:light-dark(#ffffff,#261d12);
+--ink:light-dark(#1a1712,#f5efe5);
+--ink2:light-dark(#575046,#c0b6a6);
+--line:light-dark(#e8e1d6,#3a2f20);
+--soft:light-dark(#fff6e3,#33260d);
+--brand:light-dark(#c97a00,#ffb43d);
+--ok:light-dark(#16794c,#5fd69d);
+--err:light-dark(#b3261e,#ff8a80)}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Nunito,system-ui,sans-serif;overflow-x:clip;min-height:100vh}
+body::before{content:"";position:fixed;inset:0;pointer-events:none;
+background:radial-gradient(circle at 30% 20%,rgba(252,187,46,.9),transparent 60%),radial-gradient(var(--dot) 1.6px,transparent 1.8px) 0 0/11px 11px;opacity:light-dark(.55,.12)}
+main{position:relative;max-width:1180px;margin:0 auto;padding:clamp(20px,4vw,56px) max(16px,5vw);display:grid;gap:clamp(20px,4vw,56px);grid-template-columns:minmax(0,1fr) minmax(0,460px);align-items:center;min-height:100vh}
+@media(max-width:860px){main{grid-template-columns:minmax(0,1fr);align-items:start;min-height:0}}
+.hero{color:light-dark(#fff,var(--ink))}
+.logo{width:min(220px,52vw);display:block;filter:drop-shadow(0 6px 14px rgba(120,60,0,.25))}
+h1{font:900 clamp(32px,5vw,52px)/1.05 "M PLUS Rounded 1c",Nunito,sans-serif;margin:22px 0 12px;text-shadow:0 2px 0 rgba(160,80,0,.18)}
+.hero p{font-size:clamp(17px,1.8vw,19px);margin:0 0 20px;max-width:34em;font-weight:600}
+.perks{list-style:none;padding:0;margin:0 0 8px;display:flex;flex-wrap:wrap;gap:10px}
+.perks li{background:rgba(255,255,255,.22);border:1.5px solid rgba(255,255,255,.55);border-radius:999px;padding:6px 14px;font-weight:700;font-size:15px}
+@media(prefers-color-scheme:dark){.perks li{background:var(--soft);border-color:var(--line)}}
+.art{width:100%;max-width:460px;margin-top:18px}
+@media(max-width:860px){.art{display:none}.hero p{margin-bottom:12px}}
+.card{background:var(--card);border-radius:24px;padding:clamp(22px,4vw,36px);box-shadow:0 18px 50px rgba(110,55,0,.28);position:relative}
+.top{display:flex;align-items:center;gap:12px;margin-bottom:22px;min-height:44px}
+.back{border:0;background:var(--soft);color:var(--brand);width:44px;height:44px;border-radius:50%;font:800 20px Nunito,sans-serif;cursor:pointer;flex:none}
+.back[hidden]{display:none}
+.bar{flex:1;height:8px;background:var(--line);border-radius:99px;overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--amber-hi),var(--amber-lo));border-radius:99px;transition:width .35s}
+.count{font-size:14px;color:var(--ink2);font-weight:700;flex:none}
+.step{display:none}.step.on{display:block;animation:in .35s ease}
+@keyframes in{from{opacity:0;transform:translateX(16px)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){.step.on{animation:none}.bar i{transition:none}}
+h2{font:900 clamp(24px,3vw,30px)/1.15 "M PLUS Rounded 1c",Nunito,sans-serif;margin:0 0 8px}
+.sub{color:var(--ink2);margin:0 0 20px}
+label.f{display:block;font-weight:700;margin-bottom:6px}
+input[type=text],input[type=tel],input[type=email],textarea{width:100%;font:600 17px Nunito,sans-serif;color:var(--ink);background:var(--card);border:2px solid var(--line);border-radius:14px;padding:14px 16px}
+input:focus,textarea:focus{outline:none;border-color:var(--amber)}
+.tel{display:flex;align-items:stretch;border:2px solid var(--line);border-radius:14px;overflow:hidden}
+.tel:focus-within{border-color:var(--amber)}
+.tel span{background:var(--soft);padding:14px;font-weight:800;color:var(--brand);display:flex;align-items:center}
+.tel input{border:0;border-radius:0}
+.err{color:var(--err);font-weight:700;font-size:15px;min-height:1.4em;margin:8px 0 0}
+.hint{font-size:14px;color:var(--ink2);margin:8px 0 0}
+.go{display:block;width:100%;margin-top:18px;border:0;border-radius:16px;padding:16px;min-height:56px;font:900 18px "M PLUS Rounded 1c",Nunito,sans-serif;color:#fff;background:linear-gradient(180deg,var(--amber-hi),var(--amber-lo));box-shadow:0 5px 0 #c27309;cursor:pointer}
+.go:active{transform:translateY(3px);box-shadow:0 2px 0 #c27309}
+.go:disabled{opacity:.45;cursor:default;box-shadow:none}
+button:focus-visible,.chip:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+.chips{display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(70px,1fr))}
+.chips.wide{grid-template-columns:minmax(0,1fr)}
+.chips.days{grid-template-columns:repeat(auto-fill,minmax(96px,1fr))}
+.chip{border:2px solid var(--line);background:var(--card);color:var(--ink);border-radius:14px;min-height:52px;padding:10px 12px;font:800 17px Nunito,sans-serif;cursor:pointer;text-align:center;transition:transform .15s,border-color .15s}
+.chip small{display:block;font-weight:600;font-size:13px;color:var(--ink2)}
+.chip:hover{border-color:var(--amber)}
+.chip.sel{background:var(--amber);border-color:var(--amber);color:#fff}
+.chip.sel small{color:#fff}
+.wide .chip{text-align:left;padding:14px 18px}
+.grp{font-weight:800;color:var(--ink2);font-size:14px;margin:18px 0 8px}
+.note{background:var(--soft);border-radius:14px;padding:14px 16px;margin-top:16px;font-weight:600}
+.note b{color:var(--brand)}
+.link{background:none;border:0;color:var(--brand);font:800 16px Nunito,sans-serif;text-decoration:underline;cursor:pointer;padding:12px 0;min-height:44px;margin-top:6px}
+.check{display:flex;gap:12px;align-items:flex-start;margin-top:14px;font-weight:600;cursor:pointer}
+.check input{width:22px;height:22px;accent-color:var(--amber);margin-top:2px;flex:none}
+.done{text-align:center}
+.done .big{width:84px;height:84px;margin:4px auto 14px;border-radius:50%;background:var(--amber);display:grid;place-items:center}
+.sum{list-style:none;padding:0;margin:18px 0 0;text-align:left;border-top:2px dashed var(--line)}
+.sum li{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:2px dashed var(--line)}
+.sum li span{color:var(--ink2)}.sum li b{text-align:right}
+.cargando{color:var(--ink2);font-weight:700;padding:18px 0}
+.pie{font-size:13px;color:var(--ink2);text-align:center;margin:18px 0 0}
+.pie a{color:var(--brand)}
+.trampa{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
+</style>
+</head>
+<body>
+<main>
+  <section class="hero">
+    <svg class="logo" viewBox="0 0 686 262" role="img" aria-label="Bionic mind">
+      <defs>
+        <radialGradient id="g" cx="43%" cy="34%" r="82%"><stop offset="0%" stop-color="#fcbb2e"/><stop offset="55%" stop-color="#f5a521"/><stop offset="100%" stop-color="#eb9417"/></radialGradient>
+        <pattern id="h" width="11" height="11" patternUnits="userSpaceOnUse"><circle cx="2.75" cy="2.75" r="1.7" fill="#d9860e" opacity=".55"/><circle cx="8.25" cy="8.25" r="1.7" fill="#d9860e" opacity=".55"/></pattern>
+        <mask id="m" maskUnits="userSpaceOnUse" x="0" y="0" width="686" height="262"><rect width="686" height="262" fill="#fff"/><path d="M107 44 L80 98 L106 98 L88 164 L150 78 L122 78 L132 31 Z" fill="#000"/></mask>
+      </defs>
+      <path d="M58 26 Q71 9 89.5 6 Q108 3 131.8 6.4 L656.2 80.6 Q680 84 667.8 104.7 L601.2 217.3 Q589 238 565 238.1 L67 239.9 Q43 240 21 231 Q-1 222 5 198.8 L39 66.2 Q45 43 58 26 Z" fill="url(#g)" stroke="#fff" stroke-width="6"/>
+      <path d="M58 26 Q71 9 89.5 6 Q108 3 131.8 6.4 L656.2 80.6 Q680 84 667.8 104.7 L601.2 217.3 Q589 238 565 238.1 L67 239.9 Q43 240 21 231 Q-1 222 5 198.8 L39 66.2 Q45 43 58 26 Z" fill="url(#h)"/>
+      <g mask="url(#m)"><g transform="translate(95 175) skewX(-6)"><text x="0" y="0" font-family="'M PLUS Rounded 1c',sans-serif" font-weight="900" font-size="128" fill="#fff" textLength="440" lengthAdjust="spacingAndGlyphs">BIONIC</text></g></g>
+      <g transform="translate(477 220)"><text font-family="Nunito,sans-serif" font-weight="700" font-size="31" fill="#fff" style="letter-spacing:6px">mind<tspan font-size="16" dy="-16">®</tspan></text></g>
+      <path d="M98 39 L71 93 L97 93 L79 159 L141 73 L113 73 L123 26 Z" fill="#fff" stroke="#fff" stroke-width="4" stroke-linejoin="round"/>
+    </svg>
+    <h1>Descubra el inglés del futuro para su hijo</h1>
+    <p>Agende una presentación por videollamada de 20 a 30 minutos, sin costo, y su hijo recibe un test de vocalización de cortesía.</p>
+    <ul class="perks"><li>100% virtual</li><li>De 20 a 30 minutos</li><li>Sin costo</li><li>Test de cortesía</li><li>Para niños de 5 a 13 años</li></ul>
+    <svg class="art" viewBox="0 0 460 260" aria-hidden="true">
+      <ellipse cx="230" cy="246" rx="200" ry="10" fill="#b8650a" opacity=".25"/>
+      <rect x="50" y="10" width="360" height="220" rx="18" fill="#1f1a14"/>
+      <rect x="62" y="22" width="336" height="186" rx="10" fill="#fff7e6"/>
+      <rect x="62" y="22" width="166" height="186" rx="10" fill="#ffe2a8"/>
+      <rect x="232" y="22" width="166" height="186" rx="10" fill="#ffd27a"/>
+      <circle cx="145" cy="95" r="34" fill="#8a5a3c"/><path d="M111 92 q34 -44 68 0 q-8 -36 -34 -36 q-26 0 -34 36z" fill="#2a1d14"/>
+      <circle cx="133" cy="98" r="3.5" fill="#2a1d14"/><circle cx="157" cy="98" r="3.5" fill="#2a1d14"/><path d="M134 110 q11 9 22 0" stroke="#2a1d14" stroke-width="3" fill="none" stroke-linecap="round"/>
+      <path d="M95 208 q50 -70 100 0z" fill="#3b82c4"/>
+      <path d="M108 86 q37 -46 74 0" stroke="#1f1a14" stroke-width="6" fill="none"/><rect x="101" y="84" width="12" height="22" rx="5" fill="#f5a521"/><rect x="177" y="84" width="12" height="22" rx="5" fill="#f5a521"/>
+      <circle cx="315" cy="95" r="34" fill="#e8b48f"/><path d="M279 100 q-4 -52 36 -52 q40 0 36 52 q-6 -30 -36 -30 q-30 0 -36 30z" fill="#7a3e1d"/>
+      <circle cx="303" cy="98" r="3.5" fill="#2a1d14"/><circle cx="327" cy="98" r="3.5" fill="#2a1d14"/><path d="M304 110 q11 9 22 0" stroke="#2a1d14" stroke-width="3" fill="none" stroke-linecap="round"/>
+      <path d="M265 208 q50 -70 100 0z" fill="#f5a521"/>
+      <rect x="292" y="148" width="86" height="34" rx="17" fill="#fff"/><path d="M302 180 l-8 12 l18 -10z" fill="#fff"/>
+      <text x="335" y="171" text-anchor="middle" font-family="'M PLUS Rounded 1c',sans-serif" font-weight="900" font-size="17" fill="#c97a00">Hello!</text>
+      <rect x="196" y="190" width="68" height="12" rx="6" fill="#1f1a14" opacity=".2"/>
+      <path d="M215 240 h30 l6 -10 h-42z" fill="#2c251d"/>
+    </svg>
+  </section>
+
+  <section class="card" aria-live="polite">
+    <div class="top"><button class="back" id="back" type="button" aria-label="Atrás" hidden>‹</button><div class="bar"><i id="bar"></i></div><span class="count" id="count"></span></div>
+
+    <form id="f" novalidate>
+      <!-- Campo trampa: las personas no lo ven; los robots lo llenan. Fuera de los pasos (el foco automático no cae acá). -->
+      <div class="trampa" aria-hidden="true"><label>Sitio web <input type="text" id="sitio_web" tabindex="-1" autocomplete="off"></label></div>
+
+      <div class="step" data-s="0">
+        <h2>¡Hola! Empecemos</h2>
+        <p class="sub">Son 5 preguntas rápidas. Al final usted elige el día y la hora de su videollamada.</p>
+        <button class="go" type="button" data-next>Quiero mi test de cortesía</button>
+      </div>
+
+      <div class="step" data-s="1">
+        <h2>¿Con quién tenemos el gusto?</h2>
+        <p class="sub">Su nombre y apellido</p>
+        <label class="f" for="nombre">Nombre completo</label>
+        <input type="text" id="nombre" autocomplete="name" maxlength="80" placeholder="Ej: María Pérez">
+        <p class="err" id="e1"></p>
+        <button class="go" type="button" id="ok1">Continuar</button>
+      </div>
+
+      <div class="step" data-s="2">
+        <h2>¿Dónde le enviamos la confirmación?</h2>
+        <p class="sub">Le enviamos el enlace de la videollamada y un recordatorio.</p>
+        <label class="f" for="tel">WhatsApp</label>
+        <div class="tel"><span>+591</span><input type="tel" id="tel" inputmode="numeric" autocomplete="tel-national" maxlength="8" placeholder="7XXXXXXX"></div>
+        <label class="f" for="email" style="margin-top:16px">Email</label>
+        <input type="email" id="email" inputmode="email" autocomplete="email" maxlength="120" placeholder="Ej: maria@gmail.com">
+        <p class="hint">Ahí le llega la invitación con el enlace de la videollamada.</p>
+        <p class="err" id="e2"></p>
+        <button class="go" type="button" id="ok2">Continuar</button>
+      </div>
+
+      <div class="step" data-s="3">
+        <h2>¿Cuántos años tiene su hijo o hija?</h2>
+        <p class="sub">Así preparamos el test para su edad.</p>
+        <div class="chips" id="edades"></div>
+        <div class="note" id="fuera" hidden>El programa está pensado para niños de <b>5 a 13 años</b>. Puede agendar igual y lo conversamos en la videollamada.<button class="go" type="button" data-next>Continuar</button></div>
+      </div>
+
+      <div class="step" data-s="4">
+        <h2>Cuando se trata de su educación…</h2>
+        <p class="sub">¿Las decisiones las toma usted o las comparte?</p>
+        <div class="chips wide" id="decide"></div>
+        <div class="note" id="pareja" hidden><b>¡Excelente! Las mejores decisiones se toman en familia.</b><br>Para aprovechar la presentación, elija un horario en el que puedan estar los dos.<button class="go" type="button" data-next>Entendido, continuar</button></div>
+      </div>
+
+      <div class="step" data-s="5">
+        <h2>Elija día y hora</h2>
+        <p class="sub">Horario de Bolivia. Si elige hoy o mañana, es más fácil que no se le cruce nada.</p>
+        <div id="cargando" class="cargando">Buscando horarios disponibles…</div>
+        <div class="chips days" id="dias"></div>
+        <div id="horas"></div>
+        <p class="note" id="sinHoras" hidden>Por ahora no tenemos horarios libres para elegir aquí. Cuéntenos cuándo le queda mejor y le escribimos, o <a id="waHoras" href="#" target="_blank" rel="noopener">escríbanos por WhatsApp</a>.</p>
+        <button class="link" type="button" id="otro">Ninguno de estos horarios me sirve</button>
+        <div id="especial" hidden>
+          <label class="f" for="detalle">¿Cuándo le queda mejor?</label>
+          <textarea id="detalle" rows="3" maxlength="300" placeholder="Ej: de noche después de las 20:00, o el sábado en la mañana"></textarea>
+          <label class="check"><input type="checkbox" id="llamar"> Prefiero que un asesor me llame para coordinar.</label>
+        </div>
+        <p class="err" id="e5"></p>
+        <button class="go" type="submit" id="enviar">Agendar videollamada</button>
+      </div>
+
+      <div class="step done" data-s="6">
+        <div class="big"><svg width="44" height="44" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+        <h2 id="gracias">¡Listo!</h2>
+        <p class="sub" id="resumen"></p>
+        <ul class="sum" id="sum"></ul>
+      </div>
+    </form>
+    <p class="pie"><a id="priv" href="#" target="_blank" rel="noopener">Política de privacidad</a> · <a id="wa" href="#" target="_blank" rel="noopener">¿Dudas? Escríbanos por WhatsApp</a></p>
+  </section>
+</main>
+
+<script>
+{
+const CFG=window.BIONIC;
+const $=id=>document.getElementById(id);
+const steps=[...document.querySelectorAll('.step')];
+const TOTAL=5;
+const T0=Date.now();
+const IDEM=(crypto.randomUUID?crypto.randomUUID():String(Date.now())+Math.random().toString(16).slice(2));
+let st={s:0,nombre:'',tel:'',email:'',edad:'',decide:'',fecha:'',hora:'',especial:false,detalle:'',llamar:false};
+let DLIST=[], cargado=false;
+
+$('priv').href=CFG.PRIVACIDAD;
+$('wa').href='https://wa.me/'+CFG.WHATSAPP;
+$('waHoras').href='https://wa.me/'+CFG.WHATSAPP;
+const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const DIAS=['domingo','lunes','martes','miércoles','jueves','viernes','sábado'];
+const MESES=['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'];
+
+/* Hoy en Bolivia (UTC-4), sin importar la zona del aparato */
+function hoyBolivia(){
+  const p=Object.fromEntries(new Intl.DateTimeFormat('en-CA',{timeZone:'America/La_Paz',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(new Date()).map(x=>[x.type,x.value]));
+  return `${p.year}-${p.month}-${p.day}`;
+}
+function diaInfo(ymd){
+  const [y,m,d]=ymd.split('-').map(Number);
+  const t=new Date(Date.UTC(y,m-1,d)), w=t.getUTCDay();
+  const dif=Math.round((t-new Date(hoyBolivia()+'T00:00:00Z'))/86400000);
+  const top=dif===0?'Hoy':dif===1?'Mañana':DIAS[w][0].toUpperCase()+DIAS[w].slice(1);
+  return {top,sub:`${dif<2?DIAS[w]+' ':''}${d} ${MESES[m-1]}`,largo:`${DIAS[w]} ${d} de ${MESES[m-1]}`};
+}
+const hh=h=>String(h).padStart(2,'0')+':00';
+
+/* El CRM: POST con texto plano (sin preflight). Nunca lleva llaves. */
+async function crm(datos){
+  if(!/^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec$/.test(CFG.CRM_URL)) throw new Error('config');
+  const r=await fetch(CFG.CRM_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(datos),redirect:'follow'});
+  return r.json();
+}
+
+async function cargarHoras(){
+  $('cargando').hidden=false; $('dias').innerHTML=''; $('horas').innerHTML=''; $('sinHoras').hidden=true; $('e5').textContent='';
+  let lista=[];
+  try{
+    const j=await crm({accion:'landingHoras'});
+    if(j&&j.ok&&Array.isArray(j.dias)) lista=j.dias;
+    else if(j&&j.cerrado){ $('e5').textContent=j.message||''; }
+  }catch(e){ lista=[]; }
+  $('cargando').hidden=true; cargado=true;
+  DLIST=lista.filter(d=>/^\d{4}-\d{2}-\d{2}$/.test(d.ymd)&&Array.isArray(d.horas)&&d.horas.length)
+    .map(d=>Object.assign({val:d.ymd,horas:d.horas.filter(h=>Number.isInteger(h)).map(hh)},diaInfo(d.ymd)));
+  if(!DLIST.length){ $('sinHoras').hidden=false; abrirEspecial(); return; }
+  if(!DLIST.some(d=>d.val===st.fecha)){st.fecha=DLIST[0].val;st.hora='';}
+  pintarDias();
+}
+
+function go(n){
+  st.s=n;
+  steps.forEach(x=>x.classList.toggle('on',+x.dataset.s===n));
+  $('back').hidden=n===0||n===6;
+  $('bar').style.width=(Math.min(n,TOTAL)/TOTAL*100)+'%';
+  $('count').textContent=n>0&&n<6?`${n} de ${TOTAL}`:'';
+  if(n===5&&!cargado) cargarHoras();
+  const f=steps[n].querySelector('input[type=text]:not(#sitio_web),input[type=tel],input[type=email]'); if(f) setTimeout(()=>f.focus(),60);
+}
+function next(){ go(st.s+1); }
+
+function chips(el,items,key,onPick){
+  el.innerHTML=items.map(it=>`<button type="button" class="chip${st[key]===it.v?' sel':''}" data-v="${esc(it.v)}">${esc(it.t)}${it.s?`<small>${esc(it.s)}</small>`:''}</button>`).join('');
+  el.onclick=e=>{const b=e.target.closest('.chip'); if(!b) return;
+    st[key]=b.dataset.v; el.querySelectorAll('.chip').forEach(c=>c.classList.toggle('sel',c===b)); onPick(b.dataset.v);};
+}
+const EDADES=['Menos de 5','5','6','7','8','9','10','11','12','13','Más de 13'].map(v=>({v,t:v}));
+chips($('edades'),EDADES,'edad',v=>{
+  const fuera=v.includes(' ');
+  $('fuera').hidden=!fuera;
+  if(!fuera) setTimeout(next,300);
+});
+chips($('decide'),[{v:'Solo',t:'Yo solo(a)'},{v:'Con el papá o la mamá',t:'Con el papá o la mamá del niño(a)'},{v:'Con otro familiar',t:'Con otro familiar',s:'Abuelo, tío, etc.'}],'decide',v=>{
+  $('pareja').hidden=v==='Solo';
+  if(v==='Solo') setTimeout(next,300);
+});
+
+function pintarDias(){
+  chips($('dias'),DLIST.map(d=>({v:d.val,t:d.top,s:d.sub})),'fecha',()=>{st.hora='';pintarHoras();});
+  pintarHoras();
+}
+function pintarHoras(){
+  const d=DLIST.find(x=>x.val===st.fecha); const box=$('horas');
+  if(!d){box.innerHTML='';return;}
+  const m=d.horas.filter(h=>+h.slice(0,2)<13), t=d.horas.filter(h=>+h.slice(0,2)>=13);
+  box.innerHTML=(m.length?'<p class="grp">Mañana</p><div class="chips" id="hm"></div>':'')+(t.length?'<p class="grp">Tarde</p><div class="chips" id="ht"></div>':'');
+  const pick=()=>{st.especial=false;$('especial').hidden=true;$('e5').textContent='';box.querySelectorAll('.chip').forEach(c=>c.classList.toggle('sel',c.dataset.v===st.hora));};
+  if(m.length) chips($('hm'),m.map(v=>({v,t:v})),'hora',pick);
+  if(t.length) chips($('ht'),t.map(v=>({v,t:v})),'hora',pick);
+}
+function abrirEspecial(){
+  st.especial=true; st.hora='';
+  $('horas').querySelectorAll('.chip').forEach(c=>c.classList.remove('sel'));
+  $('especial').hidden=false;
+}
+
+document.querySelectorAll('[data-next]').forEach(b=>b.onclick=next);
+$('back').onclick=()=>go(Math.max(0,st.s-1));
+$('ok1').onclick=()=>{
+  const v=$('nombre').value.trim().replace(/\s+/g,' ');
+  if(v.length<3){$('e1').textContent='Escriba su nombre para continuar.';return;}
+  $('e1').textContent=''; st.nombre=v; next();
+};
+$('nombre').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();$('ok1').click();}};
+$('tel').oninput=e=>{e.target.value=e.target.value.replace(/\D/g,'').slice(0,8);$('e2').textContent='';};
+$('ok2').onclick=()=>{
+  const v=$('tel').value;
+  if(!/^[67]\d{7}$/.test(v)){$('e2').textContent='Revise el WhatsApp: son 8 dígitos y empieza con 6 o 7.';return;}
+  const m=$('email').value.trim();
+  if(!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(m)){$('e2').textContent='Revise el email, por ejemplo maria@gmail.com.';return;}
+  st.tel=v; st.email=m; next();
+};
+$('tel').onkeydown=$('email').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();$('ok2').click();}};
+$('email').oninput=()=>{$('e2').textContent='';};
+$('otro').onclick=()=>{ abrirEspecial(); $('e5').textContent=''; $('detalle').focus(); };
+
+$('f').onsubmit=async e=>{
+  e.preventDefault();
+  if(st.s!==5) return;
+  st.detalle=$('detalle').value.trim(); st.llamar=$('llamar').checked;
+  if(st.especial){ if(!st.detalle&&!st.llamar){$('e5').textContent='Cuéntenos qué horario le sirve, o marque que lo llamemos.';return;} }
+  else if(!st.hora){$('e5').textContent='Elija una hora para su videollamada.';return;}
+  const b=$('enviar'); b.disabled=true; b.textContent='Enviando…'; $('e5').textContent='';
+  try{
+    const j=await crm({accion:'landingAgendar',nombre:st.nombre,tel:st.tel,email:st.email,edad:st.edad,decide:st.decide,
+      fecha:st.especial?'':st.fecha,hora:st.especial?'':st.hora,especial:st.especial,detalle:st.detalle,llamar:st.llamar,
+      sitio_web:$('sitio_web').value,tiempo_ms:Date.now()-T0,idem:IDEM});
+    if(j&&j.ok){
+      if(window.fbq){ fbq('track','Lead',{},{eventID:IDEM}); if(!st.especial&&!j.duplicado) fbq('track','Schedule',{},{eventID:IDEM+'-s'}); }
+      final(j); go(6);
+    }else{
+      const msg=(j&&j.message)||'No pudimos guardar su pedido. Inténtelo de nuevo o escríbanos por WhatsApp.';
+      if(j&&(j.motivo==='sin_espacio'||j.motivo==='muy_pronto'||j.motivo==='r48'||j.motivo==='hora_fuera')){ st.hora=''; await cargarHoras(); }
+      $('e5').textContent=msg;
+    }
+  }catch(err){
+    $('e5').textContent='No pudimos conectarnos. Revise su internet e inténtelo de nuevo, o escríbanos por WhatsApp.';
+  }finally{ b.disabled=false; b.textContent='Agendar videollamada'; }
+};
+
+function final(j){
+  const nom=st.nombre.split(' ')[0]; const d=DLIST.find(x=>x.val===st.fecha);
+  $('gracias').textContent=`¡Listo, ${nom}!`;
+  let txt;
+  if(st.especial) txt=`Recibimos su pedido de horario especial. Le escribimos al WhatsApp +591 ${st.tel} para coordinar.`;
+  else if(j.duplicado) txt=`Recibimos su pedido. Su asesor le escribe al WhatsApp +591 ${st.tel} para confirmar el horario.`;
+  else txt=`Su videollamada quedó agendada para el ${d?d.largo:st.fecha} a las ${st.hora}.`+
+    (j.invitacion?` Le enviamos la invitación con el enlace a ${st.email} (si no la ve, revise la carpeta de spam).`:'')+
+    ` Le escribimos al WhatsApp +591 ${st.tel} desde el número de la oficina: respóndanos con un OK para dejarla confirmada.`+
+    (st.decide!=='Solo'?' Si deciden en familia, conéctense juntos.':'');
+  $('resumen').textContent=txt;
+  const rows=[['Nombre',st.nombre],['WhatsApp','+591 '+st.tel],['Email',st.email],['Edad del niño(a)',st.edad],
+    st.especial?['Horario especial',(st.detalle||'—')+(st.llamar?' · prefiere llamada':'')]:['Videollamada',`${d?d.largo:st.fecha}, ${st.hora}`]];
+  $('sum').innerHTML=rows.map(([a,b])=>`<li><span>${esc(a)}</span><b>${esc(b)}</b></li>`).join('');
+}
+
+go(0);
+}
+</script>
+</body>
+</html>
