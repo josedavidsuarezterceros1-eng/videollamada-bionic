@@ -210,6 +210,7 @@ button:focus-visible,.chip:focus-visible{outline:3px solid var(--ink);outline-of
           <label class="check"><input type="checkbox" id="llamar"> Prefiero que un asesor me llame para coordinar.</label>
         </div>
         <p class="err" id="e5"></p>
+        <p class="note" id="espera" role="status" hidden></p>
         <button class="go" type="submit" id="enviar">Agendar videollamada</button>
       </div>
 
@@ -352,6 +353,7 @@ $('f').onsubmit=async e=>{
   if(st.especial){ if(!st.detalle&&!st.llamar){$('e5').textContent='Cuéntenos qué horario le sirve, o marque que lo llamemos.';return;} }
   else if(!st.hora){$('e5').textContent='Elija una hora para su videollamada.';return;}
   const b=$('enviar'); b.disabled=true; b.textContent='Enviando…'; $('e5').textContent='';
+  $('espera').textContent=(st.especial?'Estamos guardando su pedido':'Estamos reservando su horario')+', puede tardar hasta un minuto. No cierre esta página.'; $('espera').hidden=false;
   try{
     const j=await crm({accion:'landingAgendar',nombre:st.nombre,tel:st.tel,email:st.email,edad:st.edad,decide:st.decide,
       fecha:st.especial?'':st.fecha,hora:st.especial?'':st.hora,especial:st.especial,detalle:st.detalle,llamar:st.llamar,
@@ -366,7 +368,7 @@ $('f').onsubmit=async e=>{
     }
   }catch(err){
     $('e5').textContent='No pudimos conectarnos. Revise su internet e inténtelo de nuevo, o escríbanos por WhatsApp.';
-  }finally{ b.disabled=false; b.textContent='Agendar videollamada'; }
+  }finally{ $('espera').hidden=true; b.disabled=false; b.textContent='Agendar videollamada'; }
 };
 
 function final(j){
