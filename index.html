@@ -266,7 +266,8 @@ async function crm(datos){
 
 // Las horas se piden al terminar el paso 2, así ya están cuando llega a elegirlas. Sirven 2 minutos y una sola vez.
 let PRE=null;
-function adelantarHoras(){ if(cargado) return; PRE={p:crm({accion:'landingHoras'}).catch(()=>null),t:Date.now()}; }
+// Y se le avisa al CRM que deje listo lo que necesita la reserva (sirve 5 minutos): así tarda menos al final. No se espera.
+function adelantarHoras(){ if(cargado) return; PRE={p:crm({accion:'landingHoras'}).catch(()=>null),t:Date.now()}; crm({accion:'landingPreparar'}).catch(()=>{}); }
 async function pedirHoras(){
   const pre=PRE; PRE=null;
   const j=pre&&Date.now()-pre.t<120000?await pre.p:null;
