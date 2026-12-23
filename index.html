@@ -264,11 +264,19 @@ async function crm(datos){
   return r.json();
 }
 
+// Las horas se piden al terminar el paso 2, así ya están cuando llega a elegirlas. Sirven 2 minutos y una sola vez.
+let PRE=null;
+function adelantarHoras(){ if(cargado) return; PRE={p:crm({accion:'landingHoras'}).catch(()=>null),t:Date.now()}; }
+async function pedirHoras(){
+  const pre=PRE; PRE=null;
+  const j=pre&&Date.now()-pre.t<120000?await pre.p:null;
+  return j&&(j.ok||j.cerrado)?j:crm({accion:'landingHoras'});
+}
 async function cargarHoras(){
   $('cargando').hidden=false; $('dias').innerHTML=''; $('horas').innerHTML=''; $('sinHoras').hidden=true; $('e5').textContent='';
   let lista=[];
   try{
-    const j=await crm({accion:'landingHoras'});
+    const j=await pedirHoras();
     if(j&&j.ok&&Array.isArray(j.dias)) lista=j.dias;
     else if(j&&j.cerrado){ $('e5').textContent=j.message||''; }
   }catch(e){ lista=[]; }
@@ -340,7 +348,7 @@ $('ok2').onclick=()=>{
   if(!/^[67]\d{7}$/.test(v)){$('e2').textContent='Revise el WhatsApp: son 8 dígitos y empieza con 6 o 7.';return;}
   const m=$('email').value.trim().toLowerCase();
   if(!/^[^\s@,;:()"'\\]+@[a-z0-9-]+(\.[a-z0-9-]+)*\.[a-z]{2,}$/.test(m)){$('e2').textContent='Revise el email, por ejemplo maria@gmail.com.';return;}
-  st.tel=v; st.email=m; next();
+  st.tel=v; st.email=m; adelantarHoras(); next();
 };
 $('tel').onkeydown=$('email').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();$('ok2').click();}};
 $('email').oninput=()=>{$('e2').textContent='';};
