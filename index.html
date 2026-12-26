@@ -34,29 +34,33 @@ window.BIONIC = {
 <style>
 :root{color-scheme:light dark;
 --amber:#f5a521;--amber-hi:#fcbb2e;--amber-lo:#eb9417;--dot:#d9860e;
---bg:light-dark(#f5a521,#1c140a);
---card:light-dark(#ffffff,#261d12);
---ink:light-dark(#1a1712,#f5efe5);
---ink2:light-dark(#575046,#c0b6a6);
---line:light-dark(#e8e1d6,#3a2f20);
---soft:light-dark(#fff6e3,#33260d);
---brand:light-dark(#c97a00,#ffb43d);
---ok:light-dark(#16794c,#5fd69d);
---err:light-dark(#b3261e,#ff8a80)}
+--bg:#f5a521;
+--card:#ffffff;
+--ink:#1a1712;
+--ink2:#575046;
+--line:#e8e1d6;
+--soft:#fff6e3;
+--brand:#c97a00;
+--ok:#16794c;
+--err:#b3261e}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0}
 body{background:var(--bg);color:var(--ink);font:16px/1.55 Nunito,system-ui,sans-serif;overflow-x:clip;min-height:100vh}
 body::before{content:"";position:fixed;inset:0;pointer-events:none;
-background:radial-gradient(circle at 30% 20%,rgba(252,187,46,.9),transparent 60%),radial-gradient(var(--dot) 1.6px,transparent 1.8px) 0 0/11px 11px;opacity:light-dark(.55,.12)}
+background:radial-gradient(circle at 30% 20%,rgba(252,187,46,.9),transparent 60%),radial-gradient(var(--dot) 1.6px,transparent 1.8px) 0 0/11px 11px;opacity:.55}
 main{position:relative;max-width:1180px;margin:0 auto;padding:clamp(20px,4vw,56px) max(16px,5vw);display:grid;gap:clamp(20px,4vw,56px);grid-template-columns:minmax(0,1fr) minmax(0,460px);align-items:center;min-height:100vh}
 @media(max-width:860px){main{grid-template-columns:minmax(0,1fr);align-items:start;min-height:0}}
-.hero{color:light-dark(#fff,var(--ink))}
+.hero{color:#fff}
 .logo{width:min(220px,52vw);display:block;filter:drop-shadow(0 6px 14px rgba(120,60,0,.25))}
 h1{font:900 clamp(32px,5vw,52px)/1.05 "M PLUS Rounded 1c",Nunito,sans-serif;margin:22px 0 12px;text-shadow:0 2px 0 rgba(160,80,0,.18)}
 .hero p{font-size:clamp(17px,1.8vw,19px);margin:0 0 20px;max-width:34em;font-weight:600}
 .perks{list-style:none;padding:0;margin:0 0 8px;display:flex;flex-wrap:wrap;gap:10px}
 .perks li{background:rgba(255,255,255,.22);border:1.5px solid rgba(255,255,255,.55);border-radius:999px;padding:6px 14px;font-weight:700;font-size:15px}
-@media(prefers-color-scheme:dark){.perks li{background:var(--soft);border-color:var(--line)}}
+/* Oscuro. Con light-dark() los celulares de antes de 2024 se quedaban sin ningún color. */
+@media(prefers-color-scheme:dark){:root{--bg:#1c140a;--card:#261d12;--ink:#f5efe5;--ink2:#c0b6a6;--line:#3a2f20;--soft:#33260d;--brand:#ffb43d;--ok:#5fd69d;--err:#ff8a80}
+body::before{opacity:.12}
+.hero{color:var(--ink)}
+.perks li{background:var(--soft);border-color:var(--line)}}
 .art{width:100%;max-width:460px;margin-top:18px}
 @media(max-width:860px){.art{display:none}.hero p{margin-bottom:12px}}
 .card{background:var(--card);border-radius:24px;padding:clamp(22px,4vw,36px);box-shadow:0 18px 50px rgba(110,55,0,.28);position:relative}
@@ -174,7 +178,7 @@ button:focus-visible,.chip:focus-visible{outline:3px solid var(--ink);outline-of
         <h2>¿Dónde le enviamos la confirmación?</h2>
         <p class="sub">Le enviamos el enlace de la videollamada y un recordatorio.</p>
         <label class="f" for="tel">WhatsApp</label>
-        <div class="tel"><span>+591</span><input type="tel" id="tel" inputmode="numeric" autocomplete="tel-national" maxlength="8" placeholder="7XXXXXXX"></div>
+        <div class="tel"><span>+591</span><input type="tel" id="tel" inputmode="numeric" autocomplete="tel-national" placeholder="7XXXXXXX"></div>
         <label class="f" for="email" style="margin-top:16px">Email</label>
         <input type="email" id="email" inputmode="email" autocomplete="email" maxlength="120" placeholder="Ej: maria@gmail.com">
         <p class="hint">Ahí le llega la invitación con el enlace de la videollamada.</p>
@@ -335,17 +339,27 @@ function abrirEspecial(){
   $('especial').hidden=false;
 }
 
+/* La MISMA regla que el CRM (landingNombreMalo_): el nombre va en la invitación que manda Google. */
+function nombreMalo(nombre){
+  const n = String(nombre || '').normalize('NFKC').replace(/[\u200b-\u200f\u2060\ufeff]/g, '')
+    .replace(/\b(ing|lic)\.(?=(com|info)\b)/gi, '$1 ');
+  return !/[a-záéíóúñü]{2}/i.test(n) || /(\d\D*){3}|@|https?:|www\.|\.[a-z]{2,}\//i.test(n) ||
+    /\.(com|net|org|info|biz|xyz|site|online|shop|store|app|link|click|top|club|live|vip|win|bet|io|me|ly|cc|tv|bo|es|ru|cn|co|tk|gl|gg|pro|ai|lat|dev|ar|pe|cl|br|mx|us|uk|to|ml|ga|cf|gq|at|gy|gd|be|ee|eu|fr|it|pt|ec|uy|py|page|fun|space|website|world|life|today|news|digital|media|cash|money|bio|icu|sbs|buzz|mobi)(?![a-z0-9áéíóúñü])/i.test(n);
+}
 document.querySelectorAll('[data-next]').forEach(b=>b.onclick=next);
 $('back').onclick=()=>go(Math.max(0,st.s-1));
 $('ok1').onclick=()=>{
   const v=$('nombre').value.trim().replace(/\s+/g,' ');
   if(v.length<3){$('e1').textContent='Escriba su nombre para continuar.';return;}
+  if(nombreMalo(v)){$('e1').textContent='Escriba solo su nombre, sin números ni enlaces.';return;}
   $('e1').textContent=''; st.nombre=v; next();
 };
 $('nombre').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();$('ok1').click();}};
-$('tel').oninput=e=>{e.target.value=e.target.value.replace(/\D/g,'').slice(0,8);$('e2').textContent='';};
+/* El +591 ya está puesto: si lo pegan o lo escriben de nuevo, se saca en vez de cortar el número. */
+const telLimpio=v=>{const d=String(v).replace(/\D/g,''); return (d.length>8?d.replace(/^0*(591)?(?=[67])/,''):d).slice(0,8);};
+$('tel').oninput=e=>{const v=telLimpio(e.target.value); if(v!==e.target.value) e.target.value=v; $('e2').textContent='';};
 $('ok2').onclick=()=>{
-  const v=$('tel').value;
+  const v=telLimpio($('tel').value); $('tel').value=v;
   if(!/^[67]\d{7}$/.test(v)){$('e2').textContent='Revise el WhatsApp: son 8 dígitos y empieza con 6 o 7.';return;}
   const m=$('email').value.trim().toLowerCase();
   if(!/^[^\s@,;:()"'\\]+@[a-z0-9-]+(\.[a-z0-9-]+)*\.[a-z]{2,}$/.test(m)){$('e2').textContent='Revise el email, por ejemplo maria@gmail.com.';return;}
@@ -368,7 +382,7 @@ $('f').onsubmit=async e=>{
       fecha:st.especial?'':st.fecha,hora:st.especial?'':st.hora,especial:st.especial,detalle:st.detalle,llamar:st.llamar,
       sitio_web:$('sitio_web').value,tiempo_ms:Date.now()-T0,idem:IDEM});
     if(j&&j.ok){
-      if(window.fbq){ fbq('track','Lead',{},{eventID:IDEM}); if(!st.especial&&!j.duplicado) fbq('track','Schedule',{},{eventID:IDEM+'-s'}); }
+      if(window.fbq){ fbq('track','Lead',{},{eventID:IDEM}); if(citaDe(j)) fbq('track','Schedule',{},{eventID:IDEM+'-s'}); }
       final(j); go(6);
     }else{
       const msg=(j&&j.message)||'No pudimos guardar su pedido. Inténtelo de nuevo o escríbanos por WhatsApp.';
@@ -380,19 +394,31 @@ $('f').onsubmit=async e=>{
   }finally{ $('espera').hidden=true; b.disabled=false; b.textContent='Agendar videollamada'; }
 };
 
+/* La cita que QUEDÓ, según el CRM. Si un envío llegó y su respuesta se perdió, el segundo intento
+   recibe la respuesta del primero, que puede ser otra hora, o un pedido especial sin cita. */
+function citaDe(j){
+  return j&&!j.especial&&!j.duplicado&&/^\d{4}-\d{2}-\d{2}$/.test(j.fecha)&&/^\d{2}:\d{2}$/.test(j.hora)?{fecha:j.fecha,hora:j.hora}:null;
+}
 function final(j){
-  const nom=st.nombre.split(' ')[0]; const d=DLIST.find(x=>x.val===st.fecha);
+  const nom=st.nombre.split(' ')[0], cita=citaDe(j);
+  const pidio=st.especial?'':`${diaInfo(st.fecha).largo}, ${st.hora}`, quedo=cita?`${diaInfo(cita.fecha).largo}, ${cita.hora}`:'';
+  const otra=cita?quedo!==pidio:!!j.especial!==st.especial;
+  const antes=otra?'Su primer envío sí nos había llegado, y es el que vale. ':'';
   $('gracias').textContent=`¡Listo, ${nom}!`;
   let txt;
-  if(st.especial) txt=`Recibimos su pedido de horario especial. Le escribimos al WhatsApp +591 ${st.tel} para coordinar.`;
-  else if(j.duplicado) txt=`Recibimos su pedido. Su asesor le escribe al WhatsApp +591 ${st.tel} para confirmar el horario.`;
-  else txt=`Su videollamada quedó agendada para el ${d?d.largo:st.fecha} a las ${st.hora}.`+
+  if(j.especial) txt=antes+`Recibimos su pedido de horario especial. Le escribimos al WhatsApp +591 ${st.tel} para coordinar.`;
+  else if(j.duplicado) txt=antes+`Recibimos su pedido. Su asesor le escribe al WhatsApp +591 ${st.tel} para confirmar el horario.`;
+  else if(!cita) txt=`Recibimos su pedido. Le escribimos al WhatsApp +591 ${st.tel} para confirmar el horario.`;
+  else txt=antes+`Su videollamada quedó agendada para el ${diaInfo(cita.fecha).largo} a las ${cita.hora}.`+
+    (otra?' Si prefiere otro horario, escríbanos por WhatsApp.':'')+
     (j.invitacion?` Le enviamos la invitación con el enlace a ${st.email} (si no la ve, revise la carpeta de spam).`:'')+
     ` Le escribimos al WhatsApp +591 ${st.tel} desde el número de la oficina: respóndanos con un OK para dejarla confirmada.`+
     (st.decide!=='Solo'?' Si deciden en familia, conéctense juntos.':'');
   $('resumen').textContent=txt;
   const rows=[['Nombre',st.nombre],['WhatsApp','+591 '+st.tel],['Email',st.email],['Edad del niño(a)',st.edad],
-    st.especial?['Horario especial',(st.detalle||'—')+(st.llamar?' · prefiere llamada':'')]:['Videollamada',`${d?d.largo:st.fecha}, ${st.hora}`]];
+    cita?['Videollamada',quedo]:j.especial&&!st.especial?['Horario especial','a coordinar por WhatsApp']:
+    !st.especial?['Horario que pidió (a confirmar)',pidio]:!j.especial?['Videollamada','a confirmar por WhatsApp']:
+    ['Horario especial',(st.detalle||'—')+(st.llamar?' · prefiere llamada':'')]];
   $('sum').innerHTML=rows.map(([a,b])=>`<li><span>${esc(a)}</span><b>${esc(b)}</b></li>`).join('');
 }
 
