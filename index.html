@@ -283,17 +283,19 @@ function cargarHoras(){ if(!EN_CARGA) EN_CARGA=traerHoras().finally(()=>{EN_CARG
 async function traerHoras(){
   $('cargando').hidden=false; $('dias').innerHTML=''; $('horas').innerHTML=''; $('sinHoras').hidden=true; $('falloHoras').hidden=true; $('e5').textContent='';
   // Una falla no es «no hay horarios»: se reintenta sola una vez y, si sigue, la persona puede reintentar.
-  let lista=[], fallo=true;
+  let lista=[], fallo=true, cerrado=false;
   for(let i=0;i<2&&fallo;i++){
     if(i) await new Promise(ok=>setTimeout(ok,1500));
     try{
       const j=await pedirHoras();
       if(j&&j.ok&&Array.isArray(j.dias)){ lista=j.dias; fallo=false; }
-      else if(j&&j.cerrado){ $('e5').textContent=j.message||''; fallo=false; }
+      else if(j&&j.cerrado){ $('e5').textContent=j.message||''; fallo=false; cerrado=true; }
     }catch(e){}
   }
-  $('cargando').hidden=true; cargado=!fallo;
-  if(fallo){ DLIST=[]; $('falloHoras').hidden=false; return; }
+  $('cargando').hidden=true; cargado=!fallo&&!cerrado;
+  if(fallo||cerrado) DLIST=[];
+  if(cerrado) return 'cerrado';
+  if(fallo){ $('falloHoras').hidden=false; return; }
   DLIST=lista.filter(d=>/^\d{4}-\d{2}-\d{2}$/.test(d.ymd)&&Array.isArray(d.horas)&&d.horas.length)
     .map(d=>Object.assign({val:d.ymd,horas:d.horas.filter(h=>Number.isInteger(h)).map(hh)},diaInfo(d.ymd)));
   if(!DLIST.length){ $('sinHoras').hidden=false; abrirEspecial(); return; }
@@ -302,6 +304,7 @@ async function traerHoras(){
 }
 
 let CAMBIO=0, AVANCE=0;
+let ENVIANDO=false; // mientras se reserva no se cambia nada: el final mostraría datos que no son los que se mandaron
 function go(n){
   clearTimeout(AVANCE); CAMBIO=Date.now();
   st.s=n;
@@ -319,7 +322,8 @@ function avanzar(){ const s=st.s; clearTimeout(AVANCE); AVANCE=setTimeout(()=>{ 
 function chips(el,items,key,onPick){
   el.innerHTML=items.map(it=>`<button type="button" class="chip${st[key]===it.v?' sel':''}" data-v="${esc(it.v)}">${esc(it.t)}${it.s?`<small>${esc(it.s)}</small>`:''}</button>`).join('');
   el.onclick=e=>{const b=e.target.closest('.chip'); if(!b) return;
-    if(Date.now()-CAMBIO<350) return; // el segundo toque del «Continuar» anterior no contesta esta pregunta
+    if(ENVIANDO||Date.now()-CAMBIO<350) return; // el segundo toque del «Continuar» anterior no contesta esta pregunta
+    clearTimeout(AVANCE); // lo que elija ahora decide si avanza
     st[key]=b.dataset.v; el.querySelectorAll('.chip').forEach(c=>c.classList.toggle('sel',c===b)); onPick(b.dataset.v);};
 }
 const EDADES=['Menos de 5','5','6','7','8','9','10','11','12','13','Más de 13'].map(v=>({v,t:v}));
@@ -360,7 +364,7 @@ function nombreMalo(nombre){
     /\.(com|net|org|info|biz|xyz|site|online|shop|store|app|link|click|top|club|live|vip|win|bet|io|me|ly|cc|tv|bo|es|ru|cn|co|tk|gl|gg|pro|ai|lat|dev|ar|pe|cl|br|mx|us|uk|to|ml|ga|cf|gq|at|gy|gd|be|ee|eu|fr|it|pt|ec|uy|py|page|fun|space|website|world|life|today|news|digital|media|cash|money|bio|icu|sbs|buzz|mobi)(?![a-z0-9áéíóúñü])/i.test(n);
 }
 document.querySelectorAll('[data-next]').forEach(b=>b.onclick=next);
-$('back').onclick=()=>go(Math.max(0,st.s-1));
+$('back').onclick=()=>{ if(ENVIANDO) return; go(Math.max(0,st.s-1)); };
 $('ok1').onclick=()=>{
   const v=$('nombre').value.trim().replace(/\s+/g,' ');
   if(v.length<3){$('e1').textContent='Escriba su nombre para continuar.';return;}
@@ -381,7 +385,7 @@ $('ok2').onclick=()=>{
 $('tel').onkeydown=$('email').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();$('ok2').click();}};
 $('email').oninput=()=>{$('e2').textContent='';};
 $('reintentar').onclick=()=>cargarHoras();
-$('otro').onclick=()=>{ abrirEspecial(); $('e5').textContent=''; $('detalle').focus(); };
+$('otro').onclick=()=>{ if(ENVIANDO) return; abrirEspecial(); $('e5').textContent=''; $('detalle').focus(); };
 
 $('f').onsubmit=async e=>{
   e.preventDefault();
@@ -389,7 +393,7 @@ $('f').onsubmit=async e=>{
   st.detalle=$('detalle').value.trim(); st.llamar=$('llamar').checked;
   if(st.especial){ if(!st.detalle&&!st.llamar){$('e5').textContent='Cuéntenos qué horario le sirve, o marque que lo llamemos.';return;} }
   else if(!st.hora){$('e5').textContent='Elija una hora para su videollamada.';return;}
-  const b=$('enviar'); b.disabled=true; b.textContent='Enviando…'; $('e5').textContent='';
+  const b=$('enviar'); ENVIANDO=true; b.disabled=true; b.textContent='Enviando…'; $('e5').textContent='';
   $('espera').textContent=(st.especial?'Estamos guardando su pedido':'Estamos reservando su horario')+', puede tardar hasta un minuto. No cierre esta página.'; $('espera').hidden=false;
   try{
     const j=await crm({accion:'landingAgendar',nombre:st.nombre,tel:st.tel,email:st.email,edad:st.edad,decide:st.decide,
@@ -400,12 +404,13 @@ $('f').onsubmit=async e=>{
       final(j); go(6);
     }else{
       const msg=(j&&j.message)||'No pudimos guardar su pedido. Inténtelo de nuevo o escríbanos por WhatsApp.';
-      if(j&&(j.motivo==='sin_espacio'||j.motivo==='muy_pronto'||j.motivo==='r48'||j.motivo==='hora_fuera')){ st.hora=''; await cargarHoras(); }
-      $('e5').textContent=msg;
+      let como='';
+      if(j&&(j.motivo==='sin_espacio'||j.motivo==='muy_pronto'||j.motivo==='r48'||j.motivo==='hora_fuera')){ st.hora=''; como=await cargarHoras(); }
+      if(como!=='cerrado') $('e5').textContent=msg;
     }
   }catch(err){
     $('e5').textContent='No pudimos conectarnos. Revise su internet e inténtelo de nuevo, o escríbanos por WhatsApp.';
-  }finally{ $('espera').hidden=true; b.disabled=false; b.textContent='Agendar videollamada'; }
+  }finally{ ENVIANDO=false; $('espera').hidden=true; b.disabled=false; b.textContent='Agendar videollamada'; }
 };
 
 /* La cita que QUEDÓ, según el CRM. Si un envío llegó y su respuesta se perdió, el segundo intento
