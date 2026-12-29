@@ -156,8 +156,8 @@ button:focus-visible,.chip:focus-visible{outline:3px solid var(--ink);outline-of
     <div class="top"><button class="back" id="back" type="button" aria-label="Atrás" hidden>‹</button><div class="bar"><i id="bar"></i></div><span class="count" id="count"></span></div>
 
     <form id="f" novalidate>
-      <!-- Campo trampa: las personas no lo ven; los robots lo llenan. Fuera de los pasos (el foco automático no cae acá). -->
-      <div class="trampa" aria-hidden="true"><label>Sitio web <input type="text" id="sitio_web" tabindex="-1" autocomplete="off"></label></div>
+      <!-- Campo trampa: las personas no lo ven; los robots lo llenan. Sin nada que un celular complete solo. Fuera de los pasos (el foco automático no cae acá). -->
+      <div class="trampa" aria-hidden="true"><label>Dejar vacío <input type="text" id="nota_extra" tabindex="-1" autocomplete="off"></label></div>
 
       <div class="step" data-s="0">
         <h2>¡Hola! Empecemos</h2>
@@ -207,6 +207,7 @@ button:focus-visible,.chip:focus-visible{outline:3px solid var(--ink);outline-of
         <div class="chips days" id="dias"></div>
         <div id="horas"></div>
         <p class="note" id="sinHoras" hidden>Por ahora no tenemos horarios libres para elegir aquí. Cuéntenos cuándo le queda mejor y le escribimos, o <a id="waHoras" href="#" target="_blank" rel="noopener">escríbanos por WhatsApp</a>.</p>
+        <div class="note" id="falloHoras" role="alert" hidden>No pudimos cargar los horarios. Revise su internet e inténtelo de nuevo.<button class="go" type="button" id="reintentar">Reintentar</button></div>
         <button class="link" type="button" id="otro">Ninguno de estos horarios me sirve</button>
         <div id="especial" hidden>
           <label class="f" for="detalle">¿Cuándo le queda mejor?</label>
@@ -277,15 +278,22 @@ async function pedirHoras(){
   const j=pre&&Date.now()-pre.t<120000?await pre.p:null;
   return j&&(j.ok||j.cerrado)?j:crm({accion:'landingHoras'});
 }
-async function cargarHoras(){
-  $('cargando').hidden=false; $('dias').innerHTML=''; $('horas').innerHTML=''; $('sinHoras').hidden=true; $('e5').textContent='';
-  let lista=[];
-  try{
-    const j=await pedirHoras();
-    if(j&&j.ok&&Array.isArray(j.dias)) lista=j.dias;
-    else if(j&&j.cerrado){ $('e5').textContent=j.message||''; }
-  }catch(e){ lista=[]; }
-  $('cargando').hidden=true; cargado=true;
+let EN_CARGA=null;
+function cargarHoras(){ if(!EN_CARGA) EN_CARGA=traerHoras().finally(()=>{EN_CARGA=null;}); return EN_CARGA; }
+async function traerHoras(){
+  $('cargando').hidden=false; $('dias').innerHTML=''; $('horas').innerHTML=''; $('sinHoras').hidden=true; $('falloHoras').hidden=true; $('e5').textContent='';
+  // Una falla no es «no hay horarios»: se reintenta sola una vez y, si sigue, la persona puede reintentar.
+  let lista=[], fallo=true;
+  for(let i=0;i<2&&fallo;i++){
+    if(i) await new Promise(ok=>setTimeout(ok,1500));
+    try{
+      const j=await pedirHoras();
+      if(j&&j.ok&&Array.isArray(j.dias)){ lista=j.dias; fallo=false; }
+      else if(j&&j.cerrado){ $('e5').textContent=j.message||''; fallo=false; }
+    }catch(e){}
+  }
+  $('cargando').hidden=true; cargado=!fallo;
+  if(fallo){ DLIST=[]; $('falloHoras').hidden=false; return; }
   DLIST=lista.filter(d=>/^\d{4}-\d{2}-\d{2}$/.test(d.ymd)&&Array.isArray(d.horas)&&d.horas.length)
     .map(d=>Object.assign({val:d.ymd,horas:d.horas.filter(h=>Number.isInteger(h)).map(hh)},diaInfo(d.ymd)));
   if(!DLIST.length){ $('sinHoras').hidden=false; abrirEspecial(); return; }
@@ -293,31 +301,36 @@ async function cargarHoras(){
   pintarDias();
 }
 
+let CAMBIO=0, AVANCE=0;
 function go(n){
+  clearTimeout(AVANCE); CAMBIO=Date.now();
   st.s=n;
   steps.forEach(x=>x.classList.toggle('on',+x.dataset.s===n));
   $('back').hidden=n===0||n===6;
   $('bar').style.width=(Math.min(n,TOTAL)/TOTAL*100)+'%';
   $('count').textContent=n>0&&n<6?`${n} de ${TOTAL}`:'';
   if(n===5&&!cargado) cargarHoras();
-  const f=steps[n].querySelector('input[type=text]:not(#sitio_web),input[type=tel],input[type=email]'); if(f) setTimeout(()=>f.focus(),60);
+  const f=steps[n].querySelector('input[type=text]:not(#nota_extra),input[type=tel],input[type=email]'); if(f) setTimeout(()=>f.focus(),60);
 }
 function next(){ go(st.s+1); }
+/* Avanza solo al elegir, UNA vez: con dos toques seguidos se salteaba una pregunta o llegaba a «¡Listo!» sin agendar. */
+function avanzar(){ const s=st.s; clearTimeout(AVANCE); AVANCE=setTimeout(()=>{ if(st.s===s) next(); },300); }
 
 function chips(el,items,key,onPick){
   el.innerHTML=items.map(it=>`<button type="button" class="chip${st[key]===it.v?' sel':''}" data-v="${esc(it.v)}">${esc(it.t)}${it.s?`<small>${esc(it.s)}</small>`:''}</button>`).join('');
   el.onclick=e=>{const b=e.target.closest('.chip'); if(!b) return;
+    if(Date.now()-CAMBIO<350) return; // el segundo toque del «Continuar» anterior no contesta esta pregunta
     st[key]=b.dataset.v; el.querySelectorAll('.chip').forEach(c=>c.classList.toggle('sel',c===b)); onPick(b.dataset.v);};
 }
 const EDADES=['Menos de 5','5','6','7','8','9','10','11','12','13','Más de 13'].map(v=>({v,t:v}));
 chips($('edades'),EDADES,'edad',v=>{
   const fuera=v.includes(' ');
   $('fuera').hidden=!fuera;
-  if(!fuera) setTimeout(next,300);
+  if(!fuera) avanzar();
 });
 chips($('decide'),[{v:'Solo',t:'Yo solo(a)'},{v:'Con el papá o la mamá',t:'Con el papá o la mamá del niño(a)'},{v:'Con otro familiar',t:'Con otro familiar',s:'Abuelo, tío, etc.'}],'decide',v=>{
   $('pareja').hidden=v==='Solo';
-  if(v==='Solo') setTimeout(next,300);
+  if(v==='Solo') avanzar();
 });
 
 function pintarDias(){
@@ -367,6 +380,7 @@ $('ok2').onclick=()=>{
 };
 $('tel').onkeydown=$('email').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();$('ok2').click();}};
 $('email').oninput=()=>{$('e2').textContent='';};
+$('reintentar').onclick=()=>cargarHoras();
 $('otro').onclick=()=>{ abrirEspecial(); $('e5').textContent=''; $('detalle').focus(); };
 
 $('f').onsubmit=async e=>{
@@ -380,7 +394,7 @@ $('f').onsubmit=async e=>{
   try{
     const j=await crm({accion:'landingAgendar',nombre:st.nombre,tel:st.tel,email:st.email,edad:st.edad,decide:st.decide,
       fecha:st.especial?'':st.fecha,hora:st.especial?'':st.hora,especial:st.especial,detalle:st.detalle,llamar:st.llamar,
-      sitio_web:$('sitio_web').value,tiempo_ms:Date.now()-T0,idem:IDEM});
+      sitio_web:$('nota_extra').value,tiempo_ms:Date.now()-T0,idem:IDEM});
     if(j&&j.ok){
       if(window.fbq){ fbq('track','Lead',{},{eventID:IDEM}); if(citaDe(j)) fbq('track','Schedule',{},{eventID:IDEM+'-s'}); }
       final(j); go(6);
