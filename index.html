@@ -66,7 +66,7 @@ body::before{opacity:.12}
 .card{background:var(--card);border-radius:24px;padding:clamp(22px,4vw,36px);box-shadow:0 18px 50px rgba(110,55,0,.28);position:relative}
 .top{display:flex;align-items:center;gap:12px;margin-bottom:22px;min-height:44px}
 .back{border:0;background:var(--soft);color:var(--brand);width:44px;height:44px;border-radius:50%;font:800 20px Nunito,sans-serif;cursor:pointer;flex:none}
-.back[hidden]{display:none}
+.back[hidden],.go[hidden],.link[hidden]{display:none}
 .bar{flex:1;height:8px;background:var(--line);border-radius:99px;overflow:hidden}
 .bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--amber-hi),var(--amber-lo));border-radius:99px;transition:width .35s}
 .count{font-size:14px;color:var(--ink2);font-weight:700;flex:none}
@@ -282,6 +282,7 @@ let EN_CARGA=null;
 function cargarHoras(){ if(!EN_CARGA) EN_CARGA=traerHoras().finally(()=>{EN_CARGA=null;}); return EN_CARGA; }
 async function traerHoras(){
   $('cargando').hidden=false; $('dias').innerHTML=''; $('horas').innerHTML=''; $('sinHoras').hidden=true; $('falloHoras').hidden=true; $('e5').textContent='';
+  st.especial=false; $('especial').hidden=true; // al pedir las horas de nuevo se vuelve a elegir desde cero
   // Una falla no es «no hay horarios»: se reintenta sola una vez y, si sigue, la persona puede reintentar.
   let lista=[], fallo=true, cerrado=false;
   for(let i=0;i<2&&fallo;i++){
@@ -293,6 +294,7 @@ async function traerHoras(){
     }catch(e){}
   }
   $('cargando').hidden=true; cargado=!fallo&&!cerrado;
+  $('otro').hidden=$('enviar').hidden=cerrado;
   if(fallo||cerrado) DLIST=[];
   if(cerrado) return 'cerrado';
   if(fallo){ $('falloHoras').hidden=false; return; }
